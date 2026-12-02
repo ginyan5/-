@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2chRemake</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: "MS PGothic", "ＭＳ Ｐゴシック", "Hiragino Kaku Gothic ProN", sans-serif;
+    background-color: #EFEFEF;
+    background-image: url("https://th.bing.com/th/id/OIP.15tSsolDCivmF0S3xlk5aQHaE7?w=247&h=180&c=7&r=0&o=7&pid=1.7&rm=3");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #000000;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .top-header {
+    background-color: rgba(255, 255, 255, 0.92);
+    border: 1px solid #999999;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .top-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .top-header h1 {
+    margin: 0 0 4px 0;
+    font-size: 20px;
+    color: #800000;
+  }
+  .top-header p {
+    margin: 0;
+    font-size: 12px;
+    color: #333333;
+  }
+  .mode-nav {
+    display: flex;
+    gap: 6px;
+  }
+  .mode-btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 5px 14px;
+    background-color: #E1E1E1;
+    color: #000000;
+    border: 1px solid #707070;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background-color: #800000;
+    color: #FFFFFF;
+    border-color: #800000;
+  }
+  .board-box {
+    background-color: rgba(250, 250, 235, 0.93);
+    border: 1px solid #999999;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .board-box-title {
+    font-weight: bold;
+    color: #800000;
+    margin-bottom: 6px;
+  }
+  .board-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-bottom: 10px;
+  }
+  .board-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 13px;
+    color: #0000EE;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .board-link:hover {
+    color: #FF0000;
+  }
+  .board-link.active {
+    color: #800000;
+    font-weight: bold;
+    text-decoration: none;
+  }
+  .board-create {
+    border-top: 1px dashed #AAAAAA;
+    padding-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .thread-panel {
+    background-color: rgba(239, 239, 239, 0.92);
+    border: 1px solid #CCCCCC;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .thread-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #CCCCCC;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .thread-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #FF0000;
+  }
+  .res-item {
+    margin-bottom: 16px;
+    font-size: 15px;
+  }
+  .res-head {
+    font-size: 14px;
+    word-break: break-word;
+  }
+  .res-num {
+    color: #000000;
+  }
+  .res-name {
+    color: #008000;
+    font-weight: bold;
+  }
+  .res-mail {
+    color: #0000EE;
+    font-size: 12px;
+    margin-left: 4px;
+  }
+  .res-meta {
+    color: #222222;
+    font-size: 13px;
+  }
+  .res-body {
+    margin-top: 4px;
+    margin-left: 24px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 15px;
+  }
+  .res-audio-wrap {
+    margin-top: 6px;
+    margin-left: 24px;
+  }
+  .res-audio {
+    height: 36px;
+    max-width: 340px;
+    width: 100%;
+  }
+  .res-deleted {
+    margin-top: 4px;
+    margin-left: 24px;
+    color: #666666;
+    font-size: 13px;
+  }
+  .del-link {
+    margin-left: 8px;
+    font-size: 11px;
+    padding: 1px 6px;
+    cursor: pointer;
+    background: #FFFFFF;
+    border: 1px solid #888888;
+    color: #800000;
+  }
+  .del-link:hover {
+    background: #800000;
+    color: #FFFFFF;
+  }
+  .post-form {
+    background-color: rgba(229, 229, 229, 0.93);
+    border: 1px solid #999999;
+    padding: 12px 14px;
+  }
+  .form-line {
+    margin-bottom: 8px;
+    font-size: 13px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  input[type="text"], select, textarea {
+    font-family: inherit;
+    font-size: 14px;
+    background-color: #FFFFFF;
+    color: #000000;
+    border: 1px solid #7F9DB9;
+    padding: 4px 6px;
+  }
+  textarea {
+    width: 100%;
+    max-width: 640px;
+    height: 96px;
+  }
+  button.classic-btn {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 3px 10px;
+    background-color: #E1E1E1;
+    color: #000000;
+    border: 1px solid #707070;
+    cursor: pointer;
+  }
+  button.classic-btn:hover {
+    background-color: #D0D0D0;
+  }
+  button.classic-btn.recording {
+    background-color: #CC0000;
+    color: #FFFFFF;
+    border-color: #800000;
+    font-weight: bold;
+  }
+  .audio-preview {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .err-banner {
+    background: #FFF0F0;
+    border: 1px solid #CC0000;
+    color: #CC0000;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  /* ブログ用スタイル */
+  .blog-article {
+    background-color: rgba(255, 255, 255, 0.94);
+    border: 1px solid #999999;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .blog-article-head {
+    border-bottom: 1px solid #CCCCCC;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .blog-article-title {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: bold;
+    color: #800000;
+  }
+  .blog-article-meta {
+    font-size: 12px;
+    color: #444444;
+  }
+  .blog-article-body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 15px;
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+  .blog-comments {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed #AAAAAA;
+    background-color: #F7F7F7;
+    padding: 10px;
+  }
+  .blog-comments-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #800000;
+    margin-bottom: 6px;
+  }
+  .blog-comment-item {
+    font-size: 13px;
+    padding: 5px 0;
+    border-bottom: 1px dotted #CCCCCC;
+  }
+  .blog-comment-item:last-of-type {
+    border-bottom: none;
+  }
+  .blog-comment-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-header">
+    <div class="top-header-row">
+      <div>
+        <h1>■ 2chRemake ■</h1>
+        <p>掲示板（スレッド・文字色・音声）とブログ記事の投稿・閲覧ができます。</p>
+      </div>
+      <div class="mode-nav">
+        <button type="button" class="mode-btn active" id="tabBbsBtn">掲示板</button>
+        <button type="button" class="mode-btn" id="tabBlogBtn">ブログ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 掲示板セクション ========== -->
+  <div id="bbsSection">
+    <div class="board-box">
+      <div class="board-box-title">【スレッド一覧】</div>
+      <div class="board-tabs" id="boardList">読み込み中...</div>
+      <div class="board-create">
+        <span>新規スレッド作成：</span>
+        <input type="text" id="newBoardInput" placeholder="スレタイを入力" size="28">
+        <button type="button" class="classic-btn" id="createBoardBtn">スレッドを立てる</button>
+      </div>
+    </div>
+
+    <div class="thread-panel">
+      <div class="thread-top">
+        <h2 class="thread-title" id="currentBoardTitle">読み込み中...</h2>
+        <button type="button" class="classic-btn" id="renameBoardBtn">スレタイ変更</button>
+        <button type="button" class="classic-btn" id="deleteBoardBtn">スレッド削除</button>
+      </div>
+      <div id="postsBox">読み込み中...</div>
+    </div>
+
+    <div class="post-form">
+      <div class="form-line">
+        <button type="button" class="classic-btn" id="submitBtn">書き込む</button>
+        <label>名前：<input type="text" id="nameInput" placeholder="省略時は名無しさん" size="20"></label>
+        <label>E-mail：<input type="text" id="mailInput" placeholder="sage" size="14"></label>
+        <label>文字色：
+          <select id="colorSelect">
+            <option value="#000000">黒</option>
+            <option value="#CC0000">赤</option>
+            <option value="#0044CC">青</option>
+            <option value="#007700">緑</option>
+            <option value="#7700AA">紫</option>
+            <option value="#800000">えんじ</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-line">
+        <textarea id="bodyInput" placeholder="本文を入力してください（音声だけの投稿もできます）"></textarea>
+      </div>
+      <div class="form-line">
+        <span>音声：</span>
+        <button type="button" class="classic-btn" id="recordBtn">録音開始</button>
+        <span id="recordStatus" style="color:#333333;"></span>
+        <div class="audio-preview" id="audioPreviewBox">
+          <audio id="previewAudio" controls style="height:32px;"></audio>
+          <button type="button" class="classic-btn" id="clearAudioBtn">音声を外す</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ブログセクション ========== -->
+  <div id="blogSection" style="display:none;">
+    <div class="post-form" style="margin-bottom:16px;">
+      <div class="board-box-title">【新しいブログ記事を書く】</div>
+      <div class="form-line">
+        <label>記事タイトル：<input type="text" id="blogTitleInput" placeholder="記事のタイトル" size="34"></label>
+        <label>投稿者：<input type="text" id="blogAuthorInput" placeholder="省略時は管理人" size="16"></label>
+        <label>文字色：
+          <select id="blogColorSelect">
+            <option value="#000000">黒</option>
+            <option value="#CC0000">赤</option>
+            <option value="#0044CC">青</option>
+            <option value="#007700">緑</option>
+            <option value="#7700AA">紫</option>
+            <option value="#800000">えんじ</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-line">
+        <textarea id="blogBodyInput" style="height:130px;" placeholder="ブログ本文を入力してください"></textarea>
+      </div>
+      <div class="form-line">
+        <span>音声添付：</span>
+        <button type="button" class="classic-btn" id="blogRecordBtn">録音開始</button>
+        <span id="blogRecordStatus" style="color:#333333;"></span>
+        <div class="audio-preview" id="blogAudioPreviewBox">
+          <audio id="blogPreviewAudio" controls style="height:32px;"></audio>
+          <button type="button" class="classic-btn" id="blogClearAudioBtn">音声を外す</button>
+        </div>
+      </div>
+      <div class="form-line">
+        <button type="button" class="classic-btn" id="publishBlogBtn">記事を公開する</button>
+      </div>
+    </div>
+
+    <div class="board-box">
+      <div class="board-box-title">【ブログ記事一覧】</div>
+      <div class="board-tabs" id="blogNavList">読み込み中...</div>
+    </div>
+
+    <div id="blogFeedBox">読み込み中...</div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, push, onValue, update, set, remove, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD3VvsJ1KQmc7Hrw8PkSLDQ9XFFDxeymN0",
+    authDomain: "nisshin-bbs.firebaseapp.com",
+    databaseURL: "https://nisshin-bbs-default-rtdb.firebaseio.com",
+    projectId: "nisshin-bbs",
+    storageBucket: "nisshin-bbs.firebasestorage.app",
+    messagingSenderId: "1090212338903",
+    appId: "1:1090212338903:web:35bc341f5d757b1aa2a492",
+    measurementId: "G-ZZ5KL9YJZP"
+  };
+
+  const ALLOWED_COLORS = ["#000000", "#CC0000", "#0044CC", "#007700", "#7700AA", "#800000"];
+
+  const app = initializeApp(firebaseConfig, "SyncBBSApp");
+  const db = getDatabase(app);
+
+  const BOARDS_PATH = "bbs_v1_boards";
+  const POSTS_PATH = "bbs_v1_posts";
+  const BLOG_PATH = "bbs_v1_blog_posts";
+
+  const boardsRef = ref(db, BOARDS_PATH);
+  const blogRef = ref(db, BLOG_PATH);
+
+  let currentBoardId = "main";
+  let boardsData = {};
+  let currentPostsRef = null;
+
+  function getSeed() {
+    let s = localStorage.getItem("bbs_v1_seed");
+    if (!s) {
+      s = Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("bbs_v1_seed", s);
+    }
+    return s;
+  }
+
+  // 投稿ごとに毎回異なるランダムID（8文字）を発行
+  function generatePostId() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    let id = "";
+    if (window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint8Array(8);
+      window.crypto.getRandomValues(arr);
+      for (let i = 0; i < 8; i++) {
+        id += chars[arr[i] % chars.length];
+      }
+      return id;
+    }
+    for (let i = 0; i < 8; i++) {
+      id += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return id;
+  }
+
+  function format2chDate(ts) {
+    const d = new Date(ts);
+    const days = ["日", "月", "火", "水", "木", "金", "土"];
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}(${days[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${String(d.getMilliseconds()).padStart(2, "0").slice(0, 2)}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function sanitizeColor(c) {
+    return ALLOWED_COLORS.includes(c) ? c : "#000000";
+  }
+
+  // ===== モード切替（掲示板 / ブログ） =====
+  const tabBbsBtn = document.getElementById("tabBbsBtn");
+  const tabBlogBtn = document.getElementById("tabBlogBtn");
+  const bbsSection = document.getElementById("bbsSection");
+  const blogSection = document.getElementById("blogSection");
+
+  tabBbsBtn.addEventListener("click", () => {
+    tabBbsBtn.classList.add("active");
+    tabBlogBtn.classList.remove("active");
+    bbsSection.style.display = "block";
+    blogSection.style.display = "none";
+  });
+
+  tabBlogBtn.addEventListener("click", () => {
+    tabBlogBtn.classList.add("active");
+    tabBbsBtn.classList.remove("active");
+    blogSection.style.display = "block";
+    bbsSection.style.display = "none";
+  });
+
+  // ===== 共通音声レコーダー生成ヘルパー =====
+  function setupAudioRecorder({ btnId, statusId, previewBoxId, previewAudioId, clearBtnId }) {
+    const btn = document.getElementById(btnId);
+    const status = document.getElementById(statusId);
+    const previewBox = document.getElementById(previewBoxId);
+    const previewAudio = document.getElementById(previewAudioId);
+    const clearBtn = document.getElementById(clearBtnId);
+
+    const state = {
+      dataUrl: "",
+      recorder: null,
+      chunks: [],
+      timer: null,
+      sec: 0
+    };
+
+    btn.addEventListener("click", async () => {
+      if (state.recorder && state.recorder.state === "recording") {
+        state.recorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("このブラウザはマイク録音に対応していません。");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+          ? "audio/webm;codecs=opus"
+          : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+
+        state.recorder = mimeType
+          ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 32000 })
+          : new MediaRecorder(stream);
+
+        state.chunks = [];
+        state.recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) state.chunks.push(e.data);
+        };
+
+        state.recorder.onstop = () => {
+          clearInterval(state.timer);
+          stream.getTracks().forEach((t) => t.stop());
+          btn.classList.remove("recording");
+          btn.textContent = "録り直す";
+          status.textContent = `録音完了（${state.sec}秒）`;
+
+          const blob = new Blob(state.chunks, { type: state.recorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            state.dataUrl = reader.result;
+            previewAudio.src = state.dataUrl;
+            previewBox.style.display = "flex";
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        state.recorder.start();
+        state.sec = 0;
+        btn.classList.add("recording");
+        btn.textContent = "録音停止";
+        status.textContent = "録音中... 0秒（最大30秒）";
+
+        state.timer = setInterval(() => {
+          state.sec++;
+          status.textContent = `録音中... ${state.sec}秒（最大30秒）`;
+          if (state.sec >= 30 && state.recorder && state.recorder.state === "recording") {
+            state.recorder.stop();
+          }
+        }, 1000);
+      } catch {
+        alert("マイクの使用が許可されませんでした。ブラウザのマイク権限を確認してください。");
+      }
+    });
+
+    function clear() {
+      state.dataUrl = "";
+      previewAudio.src = "";
+      previewBox.style.display = "none";
+      btn.textContent = "録音開始";
+      status.textContent = "";
+    }
+
+    clearBtn.addEventListener("click", clear);
+    return { state, clear };
+  }
+
+  const bbsAudio = setupAudioRecorder({
+    btnId: "recordBtn",
+    statusId: "recordStatus",
+    previewBoxId: "audioPreviewBox",
+    previewAudioId: "previewAudio",
+    clearBtnId: "clearAudioBtn"
+  });
+
+  const blogAudio = setupAudioRecorder({
+    btnId: "blogRecordBtn",
+    statusId: "blogRecordStatus",
+    previewBoxId: "blogAudioPreviewBox",
+    previewAudioId: "blogPreviewAudio",
+    clearBtnId: "blogClearAudioBtn"
+  });
+
+  // ===== 掲示板ロジック =====
+  onValue(boardsRef, async (snapshot) => {
+    const val = snapshot.val();
+    if (!val) {
+      await set(ref(db, `${BOARDS_PATH}/main`), {
+        title: "【雑談】総合スレッド ★1",
+        createdAt: Date.now()
+      });
+      return;
+    }
+    boardsData = val;
+    if (!boardsData[currentBoardId]) {
+      currentBoardId = Object.keys(boardsData)[0];
+    }
+    renderBoards();
+    selectBoard(currentBoardId);
+  }, (err) => {
+    document.getElementById("boardList").innerHTML =
+      `<div class="err-banner">読み込みエラー: ${escapeHtml(err.message)}</div>`;
+  });
+
+  function renderBoards() {
+    const listEl = document.getElementById("boardList");
+    listEl.innerHTML = "";
+    Object.entries(boardsData).forEach(([id, info]) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "board-link" + (id === currentBoardId ? " active" : "");
+      btn.textContent = info.title || "無題スレッド";
+      btn.onclick = () => {
+        currentBoardId = id;
+        renderBoards();
+        selectBoard(id);
+      };
+      listEl.appendChild(btn);
+    });
+  }
+
+  function selectBoard(boardId) {
+    document.getElementById("currentBoardTitle").textContent =
+      (boardsData[boardId] && boardsData[boardId].title) || "無題スレッド";
+
+    const delBtn = document.getElementById("deleteBoardBtn");
+    delBtn.style.display = boardId === "main" ? "none" : "inline-block";
+
+    if (currentPostsRef) {
+      off(currentPostsRef);
+    }
+    currentPostsRef = ref(db, `${POSTS_PATH}/${boardId}`);
+
+    onValue(currentPostsRef, (snapshot) => {
+      const box = document.getElementById("postsBox");
+      box.innerHTML = "";
+      const data = snapshot.val();
+      if (!data) {
+        box.innerHTML = `<div class="res-item"><div class="res-body">まだ書き込みがありません。</div></div>`;
+        return;
+      }
+
+      const mySeed = getSeed();
+      let num = 1;
+
+      Object.entries(data).forEach(([key, item]) => {
+        const div = document.createElement("div");
+        div.className = "res-item";
+
+        if (item.deleted) {
+          div.innerHTML = `
+            <div class="res-head"><span class="res-num">${num}</span> ：<span class="res-meta">あぼーん</span></div>
+            <div class="res-deleted">※この書き込みは削除されました</div>
+          `;
+        } else {
+          const safeName = escapeHtml(item.name || "名無しさん");
+          const safeMail = item.mail ? `<span class="res-mail">[${escapeHtml(item.mail)}]</span>` : "";
+          const safeBody = item.body ? escapeHtml(item.body) : "";
+          const color = sanitizeColor(item.color);
+          const canDel = item.ownerSeed === mySeed;
+
+          const bodyHtml = safeBody
+            ? `<div class="res-body" style="color:${color};">${safeBody}</div>`
+            : "";
+          const audioHtml = item.audioData
+            ? `<div class="res-audio-wrap"><audio class="res-audio" controls preload="metadata" src="${item.audioData}"></audio></div>`
+            : "";
+
+          div.innerHTML = `
+            <div class="res-head">
+              <span class="res-num">${num}</span> ：<span class="res-name">${safeName}</span>${safeMail}：<span class="res-meta">${escapeHtml(item.date || "")} ID:${escapeHtml(item.uid || "")}</span>
+              ${canDel ? `<button type="button" class="del-link" onclick="deleteRes('${key}')">削除</button>` : ""}
+            </div>
+            ${bodyHtml}
+            ${audioHtml}
+          `;
+        }
+        box.appendChild(div);
+        num++;
+      });
+    });
+  }
+
+  document.getElementById("createBoardBtn").addEventListener("click", async () => {
+    const input = document.getElementById("newBoardInput");
+    const title = input.value.trim();
+    if (!title) {
+      alert("スレッドタイトルを入力してください。");
+      return;
+    }
+    try {
+      const created = await push(boardsRef, { title, createdAt: Date.now() });
+      input.value = "";
+      currentBoardId = created.key;
+    } catch (err) {
+      alert("作成に失敗しました: " + err.message);
+    }
+  });
+
+  document.getElementById("renameBoardBtn").addEventListener("click", async () => {
+    const currentTitle = (boardsData[currentBoardId] && boardsData[currentBoardId].title) || "";
+    const nextTitle = prompt("新しいスレッドタイトルを入力してください:", currentTitle);
+    if (nextTitle === null) return;
+    const trimmed = nextTitle.trim();
+    if (!trimmed) {
+      alert("タイトルは空にできません。");
+      return;
+    }
+    try {
+      await update(ref(db, `${BOARDS_PATH}/${currentBoardId}`), { title: trimmed });
+    } catch (err) {
+      alert("変更に失敗しました: " + err.message);
+    }
+  });
+
+  document.getElementById("deleteBoardBtn").addEventListener("click", async () => {
+    if (currentBoardId === "main") return;
+    const title = (boardsData[currentBoardId] && boardsData[currentBoardId].title) || "このスレッド";
+    if (!confirm(`「${title}」を削除しますか？`)) return;
+    const target = currentBoardId;
+    try {
+      await remove(ref(db, `${POSTS_PATH}/${target}`));
+      await remove(ref(db, `${BOARDS_PATH}/${target}`));
+      currentBoardId = "main";
+    } catch (err) {
+      alert("削除に失敗しました: " + err.message);
+    }
+  });
+
+  window.deleteRes = async function (postKey) {
+    if (!confirm("この書き込みを削除しますか？")) return;
+    try {
+      await update(ref(db, `${POSTS_PATH}/${currentBoardId}/${postKey}`), {
+        deleted: true,
+        body: "",
+        audioData: ""
+      });
+    } catch (err) {
+      alert("削除に失敗しました: " + err.message);
+    }
+  };
+
+  document.getElementById("submitBtn").addEventListener("click", async () => {
+    if (bbsAudio.state.recorder && bbsAudio.state.recorder.state === "recording") {
+      alert("先に「録音停止」を押してから書き込んでください。");
+      return;
+    }
+
+    const name = document.getElementById("nameInput").value.trim();
+    const mail = document.getElementById("mailInput").value.trim();
+    const body = document.getElementById("bodyInput").value.trim();
+    const color = sanitizeColor(document.getElementById("colorSelect").value);
+
+    if (!body && !bbsAudio.state.dataUrl) {
+      alert("本文または音声を入力してください。");
+      return;
+    }
+    if (!currentPostsRef) return;
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "送信中...";
+
+    try {
+      await push(currentPostsRef, {
+        name: name || "名無しさん",
+        mail,
+        body,
+        color,
+        audioData: bbsAudio.state.dataUrl || "",
+        date: format2chDate(Date.now()),
+        uid: generatePostId(),
+        ownerSeed: getSeed(),
+        deleted: false
+      });
+      document.getElementById("bodyInput").value = "";
+      bbsAudio.clear();
+    } catch (err) {
+      alert("書き込みに失敗しました: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "書き込む";
+    }
+  });
+
+  // ===== ブログロジック =====
+  onValue(blogRef, (snapshot) => {
+    const navEl = document.getElementById("blogNavList");
+    const feedEl = document.getElementById("blogFeedBox");
+    const val = snapshot.val();
+
+    if (!val) {
+      navEl.textContent = "記事はまだありません。";
+      feedEl.innerHTML = `<div class="blog-article">まだブログ記事がありません。上のフォームから投稿できます。</div>`;
+      return;
+    }
+
+    const mySeed = getSeed();
+    const entries = Object.entries(val).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+    navEl.innerHTML = "";
+    feedEl.innerHTML = "";
+
+    entries.forEach(([articleKey, article]) => {
+      const safeTitle = escapeHtml(article.title || "無題の記事");
+      const safeAuthor = escapeHtml(article.author || "管理人");
+      const safeDate = escapeHtml(article.date || "");
+      const safeBody = article.body ? escapeHtml(article.body) : "";
+      const color = sanitizeColor(article.color);
+      const isMine = article.ownerSeed === mySeed;
+
+      const link = document.createElement("a");
+      link.href = `#blog-${articleKey}`;
+      link.className = "board-link";
+      link.textContent = `${article.title || "無題の記事"} (${safeDate.split(" ")[0]})`;
+      navEl.appendChild(link);
+
+      const commentsObj = article.comments || {};
+      const commentEntries = Object.entries(commentsObj);
+      const commentsHtml = commentEntries.length
+        ? commentEntries.map(([cKey, cItem], idx) => {
+            const cName = escapeHtml(cItem.name || "名無しさん");
+            const cText = escapeHtml(cItem.text || "");
+            const cDate = escapeHtml(cItem.date || "");
+            const cUid = escapeHtml(cItem.uid || "");
+            const cDelBtn = cItem.ownerSeed === mySeed
+              ? `<button type="button" class="del-link" onclick="deleteBlogComment('${articleKey}', '${cKey}')">削除</button>`
+              : "";
+            return `
+              <div class="blog-comment-item">
+                <div><strong>${idx + 1}. <span class="res-name">${cName}</span></strong> ：${cDate} ${cUid ? `ID:${cUid}` : ""} ${cDelBtn}</div>
+                <div style="margin-left:14px; white-space:pre-wrap;">${cText}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div style="font-size:12px; color:#666666;">コメントはまだありません。</div>`;
+
+      const articleEl = document.createElement("div");
+      articleEl.className = "blog-article";
+      articleEl.id = `blog-${articleKey}`;
+      articleEl.innerHTML = `
+        <div class="blog-article-head">
+          <h3 class="blog-article-title">${safeTitle} ${isMine ? `<button type="button" class="del-link" onclick="deleteBlogArticle('${articleKey}')">記事削除</button>` : ""}</h3>
+          <div class="blog-article-meta">投稿者：<span class="res-name">${safeAuthor}</span> ｜ 日時：${safeDate} ｜ ID:${escapeHtml(article.uid || "")}</div>
+        </div>
+        ${safeBody ? `<div class="blog-article-body" style="color:${color};">${safeBody}</div>` : ""}
+        ${article.audioData ? `<div style="margin-bottom:10px;"><audio class="res-audio" controls preload="metadata" src="${article.audioData}"></audio></div>` : ""}
+        <div class="blog-comments">
+          <div class="blog-comments-title">■ コメント（${commentEntries.length}件）</div>
+          ${commentsHtml}
+          <div class="blog-comment-form">
+            <input type="text" id="bcomment-name-${articleKey}" placeholder="名前（省略可）" size="16">
+            <input type="text" id="bcomment-text-${articleKey}" placeholder="コメントを書く" size="36">
+            <button type="button" class="classic-btn" onclick="addBlogComment('${articleKey}')">コメント送信</button>
+          </div>
+        </div>
+      `;
+      feedEl.appendChild(articleEl);
+    });
+  }, (err) => {
+    document.getElementById("blogFeedBox").innerHTML =
+      `<div class="err-banner">ブログ読み込みエラー: ${escapeHtml(err.message)}</div>`;
+  });
+
+  document.getElementById("publishBlogBtn").addEventListener("click", async () => {
+    if (blogAudio.state.recorder && blogAudio.state.recorder.state === "recording") {
+      alert("先に「録音停止」を押してから公開してください。");
+      return;
+    }
+
+    const title = document.getElementById("blogTitleInput").value.trim();
+    const author = document.getElementById("blogAuthorInput").value.trim();
+    const body = document.getElementById("blogBodyInput").value.trim();
+    const color = sanitizeColor(document.getElementById("blogColorSelect").value);
+
+    if (!title) {
+      alert("記事タイトルを入力してください。");
+      return;
+    }
+    if (!body && !blogAudio.state.dataUrl) {
+      alert("本文または音声を入力してください。");
+      return;
+    }
+
+    const btn = document.getElementById("publishBlogBtn");
+    btn.disabled = true;
+    btn.textContent = "公開中...";
+
+    try {
+      const now = Date.now();
+      await push(blogRef, {
+        title,
+        author: author || "管理人",
+        body,
+        color,
+        audioData: blogAudio.state.dataUrl || "",
+        createdAt: now,
+        date: format2chDate(now),
+        uid: generatePostId(),
+        ownerSeed: getSeed()
+      });
+      document.getElementById("blogTitleInput").value = "";
+      document.getElementById("blogBodyInput").value = "";
+      blogAudio.clear();
+    } catch (err) {
+      alert("記事の公開に失敗しました: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "記事を公開する";
+    }
+  });
+
+  window.addBlogComment = async function (articleKey) {
+    const nameEl = document.getElementById(`bcomment-name-${articleKey}`);
+    const textEl = document.getElementById(`bcomment-text-${articleKey}`);
+    const name = nameEl.value.trim() || "名無しさん";
+    const text = textEl.value.trim();
+
+    if (!text) {
+      alert("コメント内容を入力してください。");
+      return;
+    }
+
+    try {
+      await push(ref(db, `${BLOG_PATH}/${articleKey}/comments`), {
+        name,
+        text,
+        date: format2chDate(Date.now()),
+        uid: generatePostId(),
+        ownerSeed: getSeed()
+      });
+      textEl.value = "";
+    } catch (err) {
+      alert("コメント送信に失敗しました: " + err.message);
+    }
+  };
+
+  window.deleteBlogArticle = async function (articleKey) {
+    if (!confirm("このブログ記事を削除しますか？")) return;
+    try {
+      await remove(ref(db, `${BLOG_PATH}/${articleKey}`));
+    } catch (err) {
+      alert("記事削除に失敗しました: " + err.message);
+    }
+  };
+
+  window.deleteBlogComment = async function (articleKey, commentKey) {
+    if (!confirm("このコメントを削除しますか？")) return;
+    try {
+      await remove(ref(db, `${BLOG_PATH}/${articleKey}/comments/${commentKey}`));
+    } catch (err) {
+      alert("コメント削除に失敗しました: " + err.message);
+    }
+  };
+</script>
+</body>
+</html>
